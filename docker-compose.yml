@@ -1,0 +1,186 @@
+version: '3.8'
+
+services:
+  report_generator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: report_generator
+    container_name: automation_report_generator
+    ports:
+      - "8501:8501"
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./reports:/app/reports
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/report_generator
+    command: streamlit run app.py --server.port 8501 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  intake_processor:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: intake_processor
+    container_name: automation_intake_processor
+    ports:
+      - "8502:8502"
+    environment:
+      - STREAMLIT_SERVER_PORT=8502
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./intake_data:/app/intake_data
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/intake_processor
+    command: streamlit run app.py --server.port 8502 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8502/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  status_dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: status_dashboard
+    container_name: automation_status_dashboard
+    ports:
+      - "8503:8503"
+    environment:
+      - STREAMLIT_SERVER_PORT=8503
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/status_dashboard
+    command: streamlit run app.py --server.port 8503 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8503/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  approval_portal:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: approval_portal
+    container_name: automation_approval_portal
+    ports:
+      - "8504:8504"
+    environment:
+      - STREAMLIT_SERVER_PORT=8504
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./intake_data:/app/intake_data
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/approval_portal
+    command: streamlit run app.py --server.port 8504 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8504/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  data_exporter:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: data_exporter
+    container_name: automation_data_exporter
+    ports:
+      - "8505:8505"
+    environment:
+      - STREAMLIT_SERVER_PORT=8505
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./exports:/app/exports
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/data_exporter
+    command: streamlit run app.py --server.port 8505 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8505/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  workflow_tester:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.streamlit
+      args:
+        TOOL_NAME: workflow_tester
+    container_name: automation_workflow_tester
+    ports:
+      - "8506:8506"
+    environment:
+      - STREAMLIT_SERVER_PORT=8506
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    env_file:
+      - .env
+    volumes:
+      - ./test_data:/app/test_data
+      - ./logs:/app/logs
+      - ./shared:/app/shared
+    working_dir: /app/tools/workflow_tester
+    command: streamlit run app.py --server.port 8506 --server.address 0.0.0.0
+    restart: unless-stopped
+    networks:
+      - automation_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8506/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  automation_network:
+    driver: bridge
+
+volumes:
+  reports:
+  intake_data:
+  exports:
+  test_data:
+  logs:
